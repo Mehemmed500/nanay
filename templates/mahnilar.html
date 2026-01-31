@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Mahnilar</h1>
+
+{% for mahni in mahnilar %}
+
+<p>{{mahni.name}} - {{mahni.author}}</p>
+
+{% empty %}
+
+<p>mahni yoxudr</p>
+
+{% endfor %}
+
+{% endblock %}

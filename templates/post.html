@@ -2,7 +2,7 @@
 {% load markdown_extras %}
 {% block content %}
 
-<body class="bg-gray-100 font-sans leading-normal tracking-normal"> 
+<body class="bg-gray-100 font-sans leading-normal tracking-normal">
 
 	<!-- <nav id="header" class="fixed w-full z-10 top-0">
 
@@ -48,39 +48,84 @@
 
 			<!--Title-->
 			<div class="font-sans">
-						<h1 class="font-bold font-sans break-normal text-gray-900 pt-6 pb-2 text-3xl md:text-4xl">
-						{{ post.title }}</h1>
-						<p class="text-sm md:text-base font-normal text-gray-600">
-						{{ obj.timestamp}}</p>
-						<img class="h-40 rounded w-full object-cover object-center mb-6" src="{{ post.thumbnail.url }}" alt="content">
+				<h1 class="font-bold font-sans break-normal text-gray-900 pt-6 pb-2 text-3xl md:text-4xl">
+					{{ post.title }}</h1>
+				<p class="text-sm md:text-base font-normal text-gray-600">
+					Yaranma tarixi :{{ post.timestamp}}</p>
+				<p class="text-sm md:text-base font-normal text-gray-600">
+					Redakte edilme tarixi :{{ post.updated}}</p>
+				<img class="h-40 rounded w-full object-cover object-center mb-6" src="{{ post.thumbnail.url }}"
+					alt="content">
+
+				<p>Oxundu: {{post.read_by.count}}</p>
+				<p>Oxunma sayi: {{post.views}}</p>
+			</div>
+
+			{% if user.is_authenticated %}
+			<form method="post" action="{% url 'like-post' post.slug %}">
+				{% csrf_token %}
+				<button type="submit" name="like">
+					Like👍 {{post.likes.count}}
+				</button>
+			</form>
+			<form method="post" action="{% url 'unlike-post' post.slug %}">
+				{% csrf_token %}
+				<button type="submit" name="unlike">
+					Unlike👎 {{post.unlikes.count}}
+				</button>
+			</form>
+			{% else %}
+			<p>Login ol</p>
+			{% endif %}
+
+			{% for tag in post.tags.all %}
+			<span>{{tag.title}}</span>
+			{% endfor %}
+
+			<div style="margin-top: 15px;">
+				{% if user.is_authenticated %}
+				<a href="{% url 'toggle-favorite' post.slug %}" style="margin-right: 15px; width: 20%; height: 40px; background-color: green; border: none; border-radius: 4px;">Favorites</a>
+				<a href="{% url 'toggle-favorite' post.slug %}" style="color: black; width: 20%; height: 40px; border: none; border-radius: 4px; background-color: red;">Unfavorites</a>
+				{% else %}
+				<small>Giriş etməmisiniz</small>
+				{% endif %}
 			</div>
 
 
 			<!--Post Content-->
 
 			<div class="py-6">
-			{{ post.content | markdown | safe }}
+				{{ post.content | markdown | safe }}
 			</div>
 
 
-		
 
-		
+
+
 
 			<ol>
-				<li class="py-3">Maecenas accumsan lacus sit amet elementum porta. Aliquam eu libero lectus. Fusce vehicula dictum mi. In non dolor at sem ullamcorper venenatis ut sed dui. Ut ut est quam. Suspendisse quam quam, commodo sit amet placerat in, interdum a ipsum. Morbi sit amet tellus scelerisque tortor semper posuere.</li>
-				<li class="py-3">Morbi varius posuere blandit. Praesent gravida bibendum neque eget commodo. Duis auctor ornare mauris, eu accumsan odio viverra in. Proin sagittis maximus pharetra. Nullam lorem mauris, faucibus ut odio tempus, ultrices aliquet ex. Nam id quam eget ipsum luctus hendrerit. Ut eros magna, eleifend ac ornare vulputate, pretium nec felis.</li>
-				<li class="py-3">Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Nunc vitae pretium elit. Cras leo mauris, tristique in risus ac, tristique rutrum velit. Mauris accumsan tempor felis vitae gravida. Cras egestas convallis malesuada. Etiam ac ante id tortor vulputate pretium. Maecenas vel sapien suscipit, elementum odio et, consequat tellus.</li>
+				<li class="py-3">Maecenas accumsan lacus sit amet elementum porta. Aliquam eu libero lectus. Fusce
+					vehicula dictum mi. In non dolor at sem ullamcorper venenatis ut sed dui. Ut ut est quam.
+					Suspendisse quam quam, commodo sit amet placerat in, interdum a ipsum. Morbi sit amet tellus
+					scelerisque tortor semper posuere.</li>
+				<li class="py-3">Morbi varius posuere blandit. Praesent gravida bibendum neque eget commodo. Duis auctor
+					ornare mauris, eu accumsan odio viverra in. Proin sagittis maximus pharetra. Nullam lorem mauris,
+					faucibus ut odio tempus, ultrices aliquet ex. Nam id quam eget ipsum luctus hendrerit. Ut eros
+					magna, eleifend ac ornare vulputate, pretium nec felis.</li>
+				<li class="py-3">Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae;
+					Nunc vitae pretium elit. Cras leo mauris, tristique in risus ac, tristique rutrum velit. Mauris
+					accumsan tempor felis vitae gravida. Cras egestas convallis malesuada. Etiam ac ante id tortor
+					vulputate pretium. Maecenas vel sapien suscipit, elementum odio et, consequat tellus.</li>
 			</ol>
 
-	
+
 
 
 			<!--/ Post Content-->
 
 		</div>
 
-		
+
 
 		<!--Divider-->
 		<hr class="border-b-2 border-gray-400 mb-8 mx-4">
@@ -92,22 +137,62 @@
 			<img class="w-10 h-10 rounded-full mr-4" src="{{ post.author.profile_picture.url }}">
 			<div class="flex-1 px-2">
 				<p class="text-base font-bold text-base md:text-xl leading-none mb-2">
-				{{ post.author }}</p>
-		
+					{{ post.author }}</p>
+
 			</div>
-			
+
 		</div>
 		<!--/Author-->
 
 		<!--Divider-->
 		<hr class="border-b-2 border-gray-400 mb-8 mx-4">
 
-	
+		{% for report in reports %}
+		<p>
+			<strong>{{report.user.username}}</strong><br>
+			{{report.reason}}<br>
+			<small>{{report.created_at}}</small>
+		</p>
+		{% empty %}
+		<p>Hec bir sikayet yoxdur</p>
+		{% endfor %}
+
+		{% if user.is_authenticated %}
+		<form method="post" action="{% url 'reports' post.slug %}">
+			{% csrf_token %}
+			<input type="text" name="reason" placeholder="Sikayetinizin sebebini yszin">
+			<button type="submit">Sikayet et</button>
+		</form>
+		{% else %}
+		<p>Login ol</p>
+		{% endif %}
+
+		{% for comment in comments %}
+		<p>
+			<strong>{{comment.user.username}}</strong><br>
+			{{comment.content}}<br>
+			<small>{{comment.created_at}}</small>
+		</p>
+		{% empty %}
+		<p>Hec bir serh yoxdur</p>
+		{% endfor %}
+
+		{% if user.is_authenticated %}
+		<form method="post">
+			{% csrf_token %}
+			<textarea name="content" required placeholder="serh yazin"></textarea><br>
+			<button type="submit">Gonder</button>
+		</form>
+		{% else %}
+		<p>Login ol</p>
+		{% endif %}
+
+
 
 	</div>
 	<!--/container-->
 
-	
+
 
 	<script>
 		/* Progress bar */
@@ -122,7 +207,7 @@
 		var header = document.getElementById("header");
 		var navcontent = document.getElementById("nav-content");
 
-		document.addEventListener('scroll', function() {
+		document.addEventListener('scroll', function () {
 
 			/*Refresh scroll % width*/
 			scroll = (h[st] || b[st]) / ((h[sh] || b[sh]) - h.clientHeight) * 100;
@@ -148,11 +233,11 @@
 
 
 		//Javascript to toggle the menu
-		document.getElementById('nav-toggle').onclick = function() {
+		document.getElementById('nav-toggle').onclick = function () {
 			document.getElementById("nav-content").classList.toggle("hidden");
 		}
 	</script>
 
-<!-- </body> -->
+	<!-- </body> -->
 
-{% endblock content %}
+	{% endblock content %}

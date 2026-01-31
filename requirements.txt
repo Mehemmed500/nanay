@@ -1,5 +1,5 @@
-asgiref==3.5.0
-Django==4.0.2
-Markdown==3.2.1
-Pillow==9.0.1
-sqlparse==0.4.2
+Django==5.1
+asgiref==3.8.1
+Markdown==3.4.4
+Pillow==10.4.0
+sqlparse==0.4.4
